@@ -1,15 +1,1 @@
-{
-  "name": "Bolão Copa 2026",
-  "short_name": "Bolão 2026",
-  "start_url": "/index.html",
-  "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#006b3f",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/3112/3112946.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-}
+{"name": "RDM Studio — Jogos para lives e pra você jogar", "short_name": "RDM Studio", "description": "Jogos interativos para lives no TikTok e jogos pra jogar no celular ou computador, direto pelo app da RDM Studio.", "lang": "pt-BR", "id": "./index.html", "start_url": "./index.html", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#080d18", "theme_color": "#080d18", "icons": [{"src": "imagens/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}, {"src": "imagens/logo.png", "sizes": "1074x944", "type": "image/png", "purpose": "any"}, {"src": "imagens/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}], "shortcuts": [{"name": "Jogos pra você jogar", "url": "./jogos.html", "icons": [{"src": "imagens/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}, {"name": "Jogos de live", "url": "./index.html#jogos", "icons": [{"src": "imagens/icon.svg", "sizes": "any", "type": "image/svg+xml"}]}]}

@@ -105,10 +105,5 @@
     despertarTorreDeControle();
     window.setInterval(despertarTorreDeControle, 120000);
 
-    // Remove o service worker legado que podia manter arquivos antigos em cache.
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then((registrations) => {
-            registrations.forEach((registration) => registration.unregister());
-        }).catch((error) => console.warn('Não foi possível verificar o cache antigo.', error));
-    }
+    // App instalável: service worker registrado pelo rdm-pwa.js.
 })();
