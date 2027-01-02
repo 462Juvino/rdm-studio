@@ -27,6 +27,16 @@
    - NatalZou! igual a todos (Rafael, 2026-12-28): sair do RDM
      pra ele também passa pelo pré-jogo; lá dentro, rodapé
      pequeno e leve só no hub de jogos, dentro dos jogos nada.
+   - Portão de link direto (Rafael, 2027-01-02): quem abre o link
+     de um jogo/NatalZou! direto, sem passar pelo RDM, é mandado
+     pra cá (?rdm_destino=...), vê a propaganda pré-jogo e só
+     então é redirecionado, com um passe curto (?rdm_passe=,
+     vale 30 min) que o jogo confere. Pro/ADM passam direto, sem
+     propaganda. Convite/QR de convidado (?sala=) não passa pelo
+     portão: é a família entrando na festa/cartela, não jogador
+     fugindo do RDM. O passe é conferido no navegador do jogo:
+     segura o link compartilhado comum, mas quem entende de
+     código consegue forjar — trava de verdade exigiria servidor.
    - ?rdm_ads_preview=1 mostra a prévia com caixa de mentira (sem
      impressão real), mesmo logado como ADM/Pro, pra testar.
 
@@ -74,6 +84,25 @@
     try {
       var u = new URL(href, location.href);
       if (/\.pages\.dev$/.test(u.hostname)) u.searchParams.set('rdm_plano', planoAtual());
+      return u.href;
+    } catch (e) { return href; }
+  }
+  // Passe do portão: validade curta (30 min) amarrada ao domínio do
+  // jogo. O guardião em cada jogo recalcula a assinatura igual.
+  function assinaturaPasse(validade, host) {
+    var txt = validade + '|' + host + '|rdm-portao-2027';
+    var h = 5381;
+    for (var i = 0; i < txt.length; i++) h = ((h << 5) + h + txt.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  function comPasse(href) {
+    try {
+      var u = new URL(href, location.href);
+      if (/\.pages\.dev$/.test(u.hostname)) {
+        var validade = Date.now() + 30 * 60 * 1000;
+        u.searchParams.set('rdm_passe', validade.toString(36) + '.' + assinaturaPasse(validade, u.hostname));
+        u.searchParams.set('rdm_plano', planoAtual());
+      }
       return u.href;
     } catch (e) { return href; }
   }
@@ -321,8 +350,9 @@
       if (timer) clearInterval(timer);
       if (vigia) clearInterval(vigia);
       overlay.remove();
-      if (novaAba) window.open(destino, '_blank', 'noopener,noreferrer');
-      else location.href = destino;
+      var destinoFinal = comPasse(destino);
+      if (novaAba) window.open(destinoFinal, '_blank', 'noopener,noreferrer');
+      else location.href = destinoFinal;
     });
     var voltar = document.createElement('button');
     voltar.className = 'rdm-prejogo-fechar';
@@ -374,6 +404,27 @@
     ev.stopPropagation();
     mostrarPrejogo(comPlano(a.href), a.target === '_blank');
   }, true);
+
+  // Portão: chegou aqui mandado por um jogo aberto pelo link direto
+  // (?rdm_destino=). Pro/ADM: redireciona na hora, sem propaganda.
+  // Os demais veem o pré-jogo e o Continuar leva com passe.
+  (function portaoLinkDireto() {
+    if (preview) return;
+    var destino = null;
+    try { destino = new URLSearchParams(location.search).get('rdm_destino'); } catch (e) {}
+    if (!destino) return;
+    var url;
+    try { url = new URL(destino); } catch (e) { return; }
+    if (url.protocol !== 'https:' || !/\.pages\.dev$/.test(url.hostname)) return;
+    if (url.hostname === 'rdm-studio.pages.dev' || url.hostname === 'painel-do-host.pages.dev') return;
+    plano = planoAtual(); window.RDM_PLANO = plano;
+    if (plano === 'pro' || plano === 'adm') {
+      location.replace(comPasse(url.href));
+      return;
+    }
+    if (document.body) mostrarPrejogo(url.href, false);
+    else document.addEventListener('DOMContentLoaded', function () { mostrarPrejogo(url.href, false); });
+  })();
 
   setTimeout(montarRodapeECanto, 1200);
 })();
